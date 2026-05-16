@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Your Cart</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI', Arial, sans-serif;
+}
+
+body{
+  min-height:100vh;
+  background:
+    linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.9)),
+    url("images/index.jpg");
+  background-size:cover;
+  background-position:center;
+  color:#fff;
+  padding:60px;
+}
+
+h1{
+  text-align:center;
+  margin-bottom:40px;
+}
+
+.cart-container{
+  max-width:900px;
+  margin:auto;
+}
+
+.cart-item{
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(12px);
+  padding:20px;
+  border-radius:15px;
+  margin-bottom:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border:1px solid rgba(255,255,255,0.2);
+}
+
+.cart-item input{
+  width:60px;
+  padding:5px;
+  border-radius:5px;
+  border:none;
+}
+
+.price{
+  color:#00e676;
+  font-weight:600;
+}
+
+button{
+  padding:8px 15px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.remove{
+  background:#d32f2f;
+  color:#fff;
+}
+
+.confirm{
+  background:#4caf50;
+  color:#fff;
+  margin-top:20px;
+}
+
+.nav{
+  margin-top:40px;
+  text-align:center;
+}
+
+.total{
+  margin-top:30px;
+  font-size:22px;
+  font-weight:bold;
+  text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Your Cart</h1>
+
+<div class="cart-container" id="cartContainer"></div>
+
+<div class="total" id="grandTotal"></div>
+
+<div class="nav">
+  <button onclick="continueShopping()">Continue Shopping</button>
+  <button class="confirm" onclick="confirmCart()">Confirm Your Cart</button>
+</div>
+
+<script>
+
+function loadCart(){
+  fetch("http://localhost:3000/cart")
+  .then(res=>res.json())
+  .then(data=>{
+
+    const container = document.getElementById("cartContainer");
+    const totalBox = document.getElementById("grandTotal");
+
+    container.innerHTML="";
+    let grandTotal=0;
+
+    if(data.length===0){
+      container.innerHTML="<p style='text-align:center'>Cart is empty</p>";
+      totalBox.innerText="";
+      return;
+    }
+
+    data.forEach(item=>{
+      const itemTotal = item.price * item.quantity;
+      grandTotal += itemTotal;
+
+      container.innerHTML += `
+        <div class="cart-item">
+          <div>
+            <h3>${item.name}</h3>
+            <div>Price: ₹${item.price}</div>
+            <div>
+              Quantity:
+              <input type="number" min="1"
+                value="${item.quantity}"
+                onchange="updateQuantity('${item._id}', this.value)">
+            </div>
+            <div class="price">Total: ₹${itemTotal}</div>
+          </div>
+          <button class="remove"
+            onclick="removeItem('${item._id}')">
+            Remove
+          </button>
+        </div>
+      `;
+    });
+
+    totalBox.innerText="Grand Total: ₹"+grandTotal;
+  });
+}
+
+function removeItem(id){
+  fetch("http://localhost:3000/cart/"+id,{
+    method:"DELETE"
+  }).then(()=>loadCart());
+}
+
+function updateQuantity(id, quantity){
+  fetch("http://localhost:3000/cart/update/"+id,{
+    method:"PUT",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({ quantity })
+  })
+  .then(res=>res.json())
+  .then(data=>{
+    if(data.error){
+      alert(data.error);
+    }
+    loadCart();
+  });
+}
+
+function continueShopping(){
+  window.location.href = "categories.html";
+}
+
+function confirmCart(){
+  window.location.href="confirm.html";
+}
+
+loadCart();
+
+</script>
+
+</body>
+</html>

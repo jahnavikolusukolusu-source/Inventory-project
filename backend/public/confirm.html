@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Confirm Order</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI', Arial, sans-serif;
+}
+
+body{
+  min-height:100vh;
+  background:
+    linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.9)),
+    url("images/index.jpg");
+  background-size:cover;
+  background-position:center;
+  color:#fff;
+  padding:60px;
+}
+
+h1{
+  text-align:center;
+  margin-bottom:40px;
+}
+
+.container{
+  max-width:900px;
+  margin:auto;
+}
+
+.item{
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(12px);
+  padding:20px;
+  border-radius:15px;
+  margin-bottom:20px;
+  border:1px solid rgba(255,255,255,0.2);
+}
+
+.total{
+  font-size:22px;
+  font-weight:bold;
+  margin-top:30px;
+  text-align:center;
+}
+
+input{
+  padding:8px;
+  margin-top:20px;
+  width:300px;
+  border-radius:5px;
+  border:none;
+}
+
+.buttons{
+  margin-top:30px;
+  text-align:center;
+}
+
+button{
+  padding:10px 20px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  margin:10px;
+}
+
+.back{
+  background:#2874f0;
+  color:#fff;
+}
+
+.generate{
+  background:#4caf50;
+  color:#fff;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Confirm Your Order</h1>
+
+<div class="container" id="confirmContainer"></div>
+
+<div class="total" id="grandTotal"></div>
+
+<div style="text-align:center">
+  <input type="text" id="customerName" placeholder="Enter your name ">
+</div>
+
+<div class="buttons">
+  <button class="back" onclick="goBack()">Back To Cart</button>
+  <button class="generate" onclick="generateBill()">Generate Bill</button>
+</div>
+
+<script>
+
+function loadConfirm(){
+  fetch("http://localhost:3000/cart")
+  .then(res=>res.json())
+  .then(data=>{
+
+    const container = document.getElementById("confirmContainer");
+    const totalBox = document.getElementById("grandTotal");
+
+    container.innerHTML="";
+    let grandTotal=0;
+
+    if(data.length===0){
+      container.innerHTML="<p style='text-align:center'>Cart is empty</p>";
+      return;
+    }
+
+    data.forEach(item=>{
+      const itemTotal = item.price * item.quantity;
+      grandTotal += itemTotal;
+
+      container.innerHTML += `
+        <div class="item">
+          <h3>${item.name}</h3>
+          <div>Price: ₹${item.price}</div>
+          <div>Quantity: ${item.quantity}</div>
+          <div>Total: ₹${itemTotal}</div>
+        </div>
+      `;
+    });
+
+    totalBox.innerText="Grand Total: ₹"+grandTotal;
+  });
+}
+
+function goBack(){
+  window.location.href="cart.html";
+}
+
+function generateBill(){
+
+  const name = document.getElementById("customerName").value;
+
+  fetch("http://localhost:3000/checkout",{
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({ name })
+  })
+  .then(res=>res.json())
+  .then(data=>{
+
+    if(data.error){
+      alert(data.error);
+      return;
+    }
+
+    localStorage.setItem("billData", JSON.stringify(data));
+    window.location.href="bill.html";
+  });
+}
+
+loadConfirm();
+
+</script>
+
+</body>
+</html>

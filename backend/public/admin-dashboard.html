@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard</title><style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI;}
+
+body{display:flex;background:#0f172a;color:white;}
+
+.sidebar{
+ width:240px;
+ height:100vh;
+ background:#111827;
+ padding:25px 20px;
+ position:fixed;
+ border-right:1px solid #1f2937;
+}
+
+.sidebar h2{
+ text-align:center;
+ margin-bottom:35px;
+ color:#4caf50;
+}
+
+.menu-btn{
+ width:100%;
+ padding:12px;
+ margin-bottom:12px;
+ border:none;
+ border-radius:8px;
+ background:#1f2937;
+ color:white;
+ cursor:pointer;
+ text-align:left;
+}
+
+.menu-btn:hover{background:#4caf50;}
+
+.main{
+ margin-left:240px;
+ width:calc(100% - 240px);
+ padding:30px;
+}
+
+.topbar{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:25px;
+}
+
+.logout{
+ padding:8px 15px;
+ border:none;
+ border-radius:6px;
+ background:#e53935;
+ color:white;
+ cursor:pointer;
+}
+
+.stats{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+ gap:20px;
+ margin-bottom:25px;
+}
+
+.card{
+ background:#1e293b;
+ padding:20px;
+ border-radius:12px;
+ text-align:center;
+}
+
+.card h2{
+ font-size:28px;
+ margin-bottom:5px;
+ color:#4caf50;
+}
+
+.content{
+ background:#1e293b;
+ padding:25px;
+ border-radius:12px;
+ min-height:420px;
+}
+
+table{
+ width:100%;
+ border-collapse:collapse;
+ margin-top:15px;
+}
+
+th{
+ background:#111827;
+ padding:10px;
+}
+
+td{
+ padding:10px;
+}
+
+tr:nth-child(even){background:#162033;}
+
+.low-stock{color:#ff5252;font-weight:bold;}
+</style></head><body><div class="sidebar">
+<h2>Admin Panel</h2>
+<button class="menu-btn" onclick="dashboardHome()">Dashboard</button>
+<button class="menu-btn" onclick="loadProducts()">Manage Products</button>
+<button class="menu-btn" onclick="loadLowStock()">Low Stock</button>
+<button class="menu-btn" onclick="loadSales()">Sales</button>
+</div><div class="main"><div class="topbar">
+<h1>Inventory Dashboard</h1>
+<button class="logout" onclick="logout()">Logout</button>
+</div><div class="stats">
+<div class="card">
+<h2 id="orders">0</h2>
+<p>Orders Today</p>
+</div><div class="card">
+<h2 id="revenue">₹0</h2>
+<p>Revenue Today</p>
+</div><div class="card">
+<h2 id="sold">0</h2>
+<p>Products Sold</p>
+</div><div class="card">
+<h2 id="lowCount">0</h2>
+<p>Low Stock Items</p>
+</div>
+</div><div class="content" id="content"></div></div><script>
+
+/* -------- DATE -------- */
+
+function getToday(){
+ const d=new Date();
+ const y=d.getFullYear();
+ const m=String(d.getMonth()+1).padStart(2,"0");
+ const day=String(d.getDate()).padStart(2,"0");
+ return y+"-"+m+"-"+day;
+}
+
+/* -------- INIT -------- */
+
+window.onload=function(){
+ loadTodayStats();
+ dashboardHome();
+};
+
+/* -------- TODAY STATS -------- */
+
+function loadTodayStats(){
+
+ const today=getToday();
+
+ fetch("/sales?date="+today)
+ .then(res=>res.json())
+ .then(data=>{
+
+ let revenue=0;
+ let sold=0;
+
+ data.forEach(b=>{
+ revenue+=b.total;
+ b.items.forEach(i=>sold+=i.quantity);
+ });
+
+ document.getElementById("orders").innerText=data.length;
+ document.getElementById("revenue").innerText="₹"+revenue;
+ document.getElementById("sold").innerText=sold;
+
+ });
+
+ fetch("/products/low")
+ .then(res=>res.json())
+ .then(data=>{
+ document.getElementById("lowCount").innerText=data.length;
+ });
+
+}
+
+/* -------- DASHBOARD HOME -------- */
+
+function dashboardHome(){
+
+ const today=getToday();
+
+ fetch("/sales?date="+today)
+ .then(res=>res.json())
+ .then(data=>{
+
+ let html=`<h2>Today's Sales</h2>
+ <table>
+ <tr>
+ <th>Customer</th>
+ <th>Total</th>
+ <th>Time</th>
+ </tr>`;
+
+ if(data.length===0){
+ html+=`<tr><td colspan="3">No sales today</td></tr>`;
+ }
+
+ data.slice(-5).reverse().forEach(b=>{
+ html+=`
+ <tr>
+ <td>${b.customer}</td>
+ <td>₹${b.total}</td>
+ <td>${new Date(b.date).toLocaleTimeString()}</td>
+ </tr>`;
+ });
+
+ html+="</table>";
+
+ document.getElementById("content").innerHTML=html;
+
+ });
+
+}
+
+/* -------- MANAGE PRODUCTS -------- */
+
+function loadProducts(){
+
+fetch("/products/all")
+.then(res=>res.json())
+.then(data=>{
+
+let html=`
+<h2>Manage Products</h2>
+
+<h3>Add Product</h3>
+
+<form id="addForm" enctype="multipart/form-data">
+
+<input name="name" placeholder="Name" required>
+
+<input name="price" type="number" placeholder="Price" required>
+
+<input name="stock" type="number" placeholder="Stock" required>
+
+<select name="category" required>
+<option value="">Category</option>
+<option value="dairy">Dairy</option>
+<option value="vegetables">Vegetables</option>
+<option value="grocery">Grocery</option>
+</select>
+
+<input type="file" name="image" required>
+
+<button type="submit">Add Product</button>
+
+</form>
+
+<hr>
+
+<h3>All Products</h3>
+
+<table>
+
+<tr>
+<th>Name</th>
+<th>Category</th>
+<th>Price</th>
+<th>Stock</th>
+<th>Update</th>
+<th>Delete</th>
+</tr>
+`;
+
+data.forEach(p=>{
+
+html+=`
+<tr>
+
+<td>${p.name}</td>
+<td>${p.category}</td>
+<td>₹${p.price}</td>
+
+<td>
+<input type="number" id="stock-${p._id}" value="${p.stock}" style="width:70px;">
+</td>
+
+<td>
+<button onclick="updateStock('${p._id}')">Update</button>
+</td>
+
+<td>
+<button onclick="deleteProduct('${p._id}')">Delete</button>
+</td>
+
+</tr>
+`;
+
+});
+
+html+="</table>";
+
+document.getElementById("content").innerHTML=html;
+
+document.getElementById("addForm").onsubmit=function(e){
+
+e.preventDefault();
+
+const formData=new FormData(this);
+
+fetch("/products/add",{
+method:"POST",
+body:formData
+})
+.then(()=>loadProducts());
+
+};
+
+});
+
+}
+
+/* -------- UPDATE STOCK -------- */
+
+function updateStock(id){
+
+const stock=document.getElementById("stock-"+id).value;
+
+fetch("/products/update/"+id,{
+method:"PUT",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({stock})
+})
+.then(()=>loadProducts());
+
+}
+
+/* -------- DELETE PRODUCT -------- */
+
+function deleteProduct(id){
+
+fetch("/products/delete/"+id,{
+method:"DELETE"
+})
+.then(()=>loadProducts());
+
+}
+
+/* -------- LOW STOCK -------- */
+
+function loadLowStock(){
+
+fetch("/products/low")
+.then(res=>res.json())
+.then(data=>{
+
+let html="<h2>Low Stock</h2><table><tr><th>Name</th><th>Stock</th></tr>";
+
+data.forEach(p=>{
+html+=`<tr><td>${p.name}</td><td class="low-stock">${p.stock}</td></tr>`;
+});
+
+html+="</table>";
+
+document.getElementById("content").innerHTML=html;
+
+});
+
+}
+
+/* -------- SALES REPORT -------- */
+
+function loadSales(){
+
+const today=getToday();
+
+document.getElementById("content").innerHTML=`
+<h2>Sales Report</h2>
+<input type="date" id="saleDate" value="${today}">
+<button onclick="fetchSales()">View</button>
+<div id="salesResult"></div>
+`;
+
+fetchSales();
+
+}
+
+function fetchSales(){
+
+const date=document.getElementById("saleDate").value;
+
+fetch("/sales?date="+date)
+.then(res=>res.json())
+.then(data=>{
+
+let total=0;
+let sold=0;
+
+let html="<table><tr><th>Customer</th><th>Total</th></tr>";
+
+data.forEach(b=>{
+total+=b.total;
+b.items.forEach(i=>sold+=i.quantity);
+html+=`<tr><td>${b.customer}</td><td>₹${b.total}</td></tr>`;
+});
+
+html+="</table>";
+
+html+=`
+<h3>Total Orders: ${data.length}</h3>
+<h3>Total Revenue: ₹${total}</h3>
+<h3>Products Sold: ${sold}</h3>
+`;
+
+document.getElementById("salesResult").innerHTML=html;
+
+});
+
+}
+
+/* -------- LOGOUT -------- */
+
+function logout(){
+window.location.href="admin.html";
+}
+
+</script></body>
+</html>

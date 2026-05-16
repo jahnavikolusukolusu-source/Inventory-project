@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Invoice</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI', Arial, sans-serif;
+}
+
+body{
+  min-height:100vh;
+  background:
+    linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.9)),
+    url("images/index.jpg");
+  background-size:cover;
+  background-position:center;
+  color:#fff;
+  padding:60px;
+}
+
+.container{
+  max-width:900px;
+  margin:auto;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,0.2);
+  padding:40px;
+  border-radius:20px;
+}
+
+h1{
+  text-align:center;
+  margin-bottom:30px;
+  color:#4caf50;
+  font-size:36px;
+}
+
+.info{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:25px;
+  font-size:15px;
+  opacity:0.9;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:20px;
+}
+
+th{
+  background:rgba(255,255,255,0.15);
+  padding:12px;
+}
+
+td{
+  padding:12px;
+  text-align:center;
+}
+
+tr{
+  border-bottom:1px solid rgba(255,255,255,0.2);
+}
+
+.total{
+  margin-top:25px;
+  text-align:right;
+  font-size:20px;
+  font-weight:bold;
+  color:#00e676;
+}
+
+.thank{
+  margin-top:25px;
+  text-align:center;
+  font-size:18px;
+  color:#9cff9c;
+}
+
+.buttons{
+  margin-top:30px;
+  text-align:center;
+}
+
+button{
+  padding:10px 25px;
+  margin:10px;
+  border:none;
+  border-radius:20px;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.home{
+  background:#4caf50;
+  color:#fff;
+}
+
+.category{
+  background:#2874f0;
+  color:#fff;
+}
+
+button:hover{
+  opacity:0.9;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>Invoice</h1>
+
+  <div id="billContent"></div>
+
+  <div class="buttons">
+    <button class="home" onclick="goHome()">Start New Shopping</button>
+    <button class="category" onclick="goCategory()">Browse Categories</button>
+  </div>
+
+</div>
+
+<script>
+
+const bill = JSON.parse(localStorage.getItem("billData"));
+const container = document.getElementById("billContent");
+
+if(!bill){
+  container.innerHTML = "<h2 style='text-align:center'>No Invoice Found</h2>";
+}else{
+
+  let html = `
+    <div class="info">
+      <div><strong>Customer:</strong> ${bill.customer}</div>
+      <div><strong>Date:</strong> ${new Date(bill.date).toLocaleString()}</div>
+    </div>
+
+    <table>
+      <tr>
+        <th>Product</th>
+        <th>Price</th>
+        <th>Qty</th>
+        <th>Total</th>
+      </tr>
+  `;
+
+  bill.items.forEach(item=>{
+    html += `
+      <tr>
+        <td>${item.name}</td>
+        <td>₹${item.price}</td>
+        <td>${item.quantity}</td>
+        <td>₹${item.price * item.quantity}</td>
+      </tr>
+    `;
+  });
+
+  html += `
+    </table>
+    <div class="total">Total Amount: ₹${bill.total}</div>
+    <div class="thank">Thank You For Shopping 🙏</div>
+  `;
+
+  container.innerHTML = html;
+}
+
+// cleanup
+localStorage.removeItem("billData");
+
+function goHome(){
+  window.location.href="index.html";
+}
+
+function goCategory(){
+  window.location.href="categories.html";
+}
+
+</script>
+
+</body>
+</html>

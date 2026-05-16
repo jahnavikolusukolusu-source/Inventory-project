@@ -1,0 +1,283 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Products</title><style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI', Arial, sans-serif;
+}
+
+body{
+height:100vh;
+overflow:hidden;
+background:
+linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.9)),
+url("images/index.jpg");
+background-size:cover;
+background-position:center;
+color:#fff;
+}
+
+.wrapper{
+height:100vh;
+display:flex;
+flex-direction:column;
+padding:4px 40px;
+}
+
+.header{
+margin-bottom:40px;
+}
+
+.header h1{
+font-size:40px;
+margin-bottom:10px;
+}
+
+#search{
+margin-top:15px;
+padding:10px;
+width:300px;
+border-radius:8px;
+border:none;
+outline:none;
+font-size:15px;
+display:block;
+margin-left:auto;
+margin-right:auto;
+}
+
+.products{
+height:75vh;
+overflow-y:auto;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:30px;
+padding-top:20px;
+padding-bottom:60px;
+padding-right:10px;
+}
+
+.card{
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(12px);
+border:1px solid rgba(255,255,255,0.2);
+padding:20px;
+border-radius:18px;
+transition:0.3s;
+text-align:center;
+}
+
+.card:hover{
+transform:translateY(-6px);
+border:1px solid #4da3ff;
+box-shadow:0 10px 25px rgba(0,0,0,0.4);
+}
+
+.card img{
+width:100%;
+height:170px;
+object-fit:cover;
+border-radius:12px;
+padding:10px;
+}
+
+.card h3{
+font-size:20px;
+margin-bottom:8px;
+text-align:left;
+}
+
+.price{
+color:#9cff9c;
+font-weight:600;
+margin-bottom:10px;
+text-align:left;
+}
+
+.qty{
+margin-bottom:15px;
+text-align:left;
+}
+
+.qty input{
+width:60px;
+padding:5px;
+border-radius:5px;
+border:none;
+}
+
+.card button{
+padding:10px 20px;
+border:none;
+border-radius:20px;
+background:#2874f0;
+color:#fff;
+cursor:pointer;
+}
+
+.card button:hover{
+background:#1a5dcc;
+}
+
+.message{
+margin-top:25px;
+color:#9cff9c;
+display:none;
+}
+
+.actions{
+margin-top:30px;
+}
+
+.actions button{
+padding:12px 30px;
+border:none;
+border-radius:25px;
+background:#4caf50;
+color:#fff;
+cursor:pointer;
+}
+
+.back{
+margin-top:20px;
+}
+
+.back a{
+color:#aaa;
+text-decoration:underline;
+cursor:pointer;
+}
+
+</style></head><body><div class="wrapper"><div class="header"><h1 id="categoryTitle">Products</h1><input type="text" id="search" placeholder="Search products..."></div><div class="products" id="productContainer"></div><div class="message" id="msg"></div><div class="actions">
+<button onclick="goToCart()">Go To Cart</button>
+</div><div class="back">
+<a onclick="goBack()">← Back to Categories</a>
+</div></div><script>
+
+const params = new URLSearchParams(window.location.search);
+const category = params.get("category");
+
+if(!category){
+window.location.href="categories.html";
+}
+
+document.getElementById("categoryTitle").innerText =
+category.charAt(0).toUpperCase() + category.slice(1) + " Products";
+
+const container=document.getElementById("productContainer");
+
+/* FETCH PRODUCTS */
+
+fetch("http://localhost:3000/products/category/"+category)
+.then(res=>res.json())
+.then(data=>{
+
+container.innerHTML="";
+
+if(data.length===0){
+container.innerHTML="<p>No products available.</p>";
+return;
+}
+
+data.forEach(product=>{
+
+container.innerHTML+=`
+<div class="card">
+
+<img src="http://localhost:3000${product.image}" alt="${product.name}">
+
+<h3>${product.name}</h3>
+
+<div class="price">₹${product.price}</div>
+
+<div class="qty">
+Quantity:
+<input type="number" min="0" value="0" id="qty-${product._id}">
+</div>
+
+<button onclick="addToCart('${product._id}','${product.name}',${product.price})">
+Add to Cart
+</button>
+
+</div>
+`;
+
+});
+
+});
+
+/* SEARCH */
+
+document.getElementById("search").addEventListener("keyup",function(){
+
+const value=this.value.toLowerCase();
+const cards=document.querySelectorAll(".card");
+
+cards.forEach(card=>{
+
+const name=card.innerText.toLowerCase();
+
+if(name.includes(value)){
+card.style.display="block";
+}else{
+card.style.display="none";
+}
+
+});
+
+});
+
+/* ADD TO CART */
+
+function addToCart(id,name,price){
+
+let quantity=document.getElementById("qty-"+id).value;
+
+if(quantity==0 || quantity==""){
+quantity=1;
+}
+
+fetch("http://localhost:3000/cart",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+productId:id,
+name:name,
+price:price,
+quantity:quantity
+})
+})
+.then(res=>res.json())
+.then(data=>{
+
+const msg=document.getElementById("msg");
+msg.style.display="block";
+msg.innerText=name+" added to cart";
+
+document.getElementById("qty-"+id).value=0;
+
+setTimeout(()=>{
+msg.style.display="none";
+},2000);
+
+});
+
+}
+
+function goToCart(){
+window.location.href="cart.html";
+}
+
+function goBack(){
+window.location.href="categories.html";
+}
+
+</script>
+</body>
+</html>

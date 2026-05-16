@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Admin Login</title>
+
+<style>
+body{
+  min-height:100vh;
+  background:
+    linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.9)),
+    url("images/index.jpg");
+  background-size:cover;
+  background-position:center;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:Segoe UI;
+  color:#fff;
+}
+
+.box{
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(12px);
+  padding:40px;
+  border-radius:15px;
+  border:1px solid rgba(255,255,255,0.2);
+  width:300px;
+  text-align:center;
+}
+
+input{
+  width:100%;
+  padding:10px;
+  margin:10px 0;
+  border-radius:5px;
+  border:none;
+}
+
+button{
+  width:100%;
+  padding:10px;
+  border:none;
+  border-radius:6px;
+  background:#4caf50;
+  color:#fff;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#43a047;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>Admin Login</h2>
+
+  <input type="email" id="email" placeholder="Admin Email">
+  <input type="password" id="password" placeholder="Password">
+
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- Firebase Libraries -->
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+
+<script>
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBGS3HmdEaexUxb1-BNtVBaQcvYvfNMAjk",
+  authDomain: "inventory-system-123e1.firebaseapp.com",
+  projectId: "inventory-system-123e1",
+  storageBucket: "inventory-system-123e1.firebasestorage.app",
+  messagingSenderId: "381175361439",
+  appId: "1:381175361439:web:b2c347e07e67ddde49d7aa"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+function login(){
+
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  firebase.auth().signInWithEmailAndPassword(email,password)
+  .then(function(){
+      alert("Admin Login Successful");
+      window.location.href="admin-dashboard.html";
+  })
+  .catch(function(error){
+      alert(error.message);
+  });
+
+}
+
+</script>
+
+</body>
+</html>

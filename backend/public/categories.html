@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Product Categories</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI', Arial, sans-serif;
+}
+
+body{
+  min-height:100vh;
+  background:
+    linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.9)),
+    url("images/index.jpg");
+  background-size:cover;
+  background-position:center;
+  color:#fff;
+}
+
+.wrapper{
+  padding:80px;
+}
+
+.header{
+  text-align:center;
+  margin-bottom:70px;
+}
+
+.header h1{
+  font-size:46px;
+  margin-bottom:15px;
+}
+
+.header p{
+  font-size:18px;
+  color:#cfcfcf;
+}
+
+.categories{
+  display:flex;
+  justify-content:center;
+  gap:50px;
+  flex-wrap:wrap;
+}
+
+/* -------- CLEAN CARD STYLE -------- */
+
+.card{
+  width:320px;
+  padding:40px;
+  border-radius:20px;
+  cursor:pointer;
+  background: linear-gradient(145deg,#1c1c1c,#2a2a2a);
+  border:1px solid #333;
+  transition:0.3s;
+  box-shadow:0 15px 35px rgba(0,0,0,0.6);
+}
+
+.card:hover{
+  transform:translateY(-10px);
+  box-shadow:0 25px 50px rgba(0,0,0,0.8);
+  border:1px solid #4da3ff;
+}
+
+.card h3{
+  font-size:24px;
+  margin-bottom:15px;
+  color:#ffffff;
+}
+
+.card p{
+  font-size:15px;
+  color:#bbbbbb;
+  line-height:1.6;
+}
+
+.view{
+  margin-top:25px;
+  font-size:14px;
+  font-weight:600;
+  color:#4da3ff;
+}
+
+.back{
+  margin-top:80px;
+  text-align:center;
+}
+
+.back a{
+  color:#aaa;
+  text-decoration:underline;
+  cursor:pointer;
+}
+
+@media(max-width:768px){
+  .wrapper{
+    padding:40px;
+  }
+  .header h1{
+    font-size:32px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+  <div class="header">
+    <h1>Product Categories</h1>
+    <p>Select a category to explore available products and continue shopping.</p>
+  </div>
+
+  <div class="categories">
+
+    <div class="card" onclick="goToProducts('dairy')">
+      <h3>Dairy Products</h3>
+      <p>Milk, butter, cheese and other essential dairy items required for daily consumption.</p>
+      <div class="view">View Products →</div>
+    </div>
+
+    <div class="card" onclick="goToProducts('vegetables')">
+      <h3>Fresh Vegetables</h3>
+      <p>Farm-fresh vegetables stocked daily to maintain quality and nutritional value.</p>
+      <div class="view">View Products →</div>
+    </div>
+
+    <div class="card" onclick="goToProducts('grocery')">
+      <h3>Grocery & Essentials</h3>
+      <p>Rice, oil, sugar and other household essentials available at competitive prices.</p>
+      <div class="view">View Products →</div>
+    </div>
+
+  </div>
+
+  <div class="back">
+    <a onclick="goHome()">← Back to Home</a>
+  </div>
+
+</div>
+
+<script>
+function goToProducts(category){
+  window.location.href = "products.html?category=" + category;
+}
+
+function goHome(){
+  window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>
